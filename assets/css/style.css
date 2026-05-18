@@ -99,6 +99,7 @@ ul {
     cursor: pointer;
     border: none;
     display: inline-block;
+    text-align: center;
     transition: var(--transition);
 }
 
@@ -900,4 +901,37 @@ header input:checked+.slider {
         width: 45px;
         height: 45px;
     }
+}
+
+/* --- Navigation Login Button Sizing & Syle Customization --- */
+header .nav-actions .btn,
+header .nav-links .nav-actions .btn {
+    padding: 8px 20px !important;
+    font-size: 0.9rem !important;
+    background-color: var(--primary-purple) !important;
+    color: #ffffff !important;
+    border: 1px solid var(--primary-purple) !important;
+    border-radius: var(--radius-sm) !important;
+    line-height: 1.2 !important;
+    box-shadow: 0 4px 10px rgba(108, 92, 231, 0.2) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: auto !important;
+}
+
+header .nav-actions .btn:hover,
+header .nav-links .nav-actions .btn:hover {
+    background-color: #5b4bc4 !important; /* Premium slightly darker violet */
+    border-color: #5b4bc4 !important;
+    color: #ffffff !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 15px rgba(108, 92, 231, 0.4) !important;
+}
+
+/* Ensure metric numbers and suffixes are styled cleanly and maintain left-to-right reading order in RTL mode */
+.counter {
+    direction: ltr !important;
+    unicode-bidi: embed !important;
+    display: inline-block !important;
 }

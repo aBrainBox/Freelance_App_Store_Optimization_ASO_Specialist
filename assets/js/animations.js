@@ -7,34 +7,57 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Counter Animation
     const counters = document.querySelectorAll('.metric-item h2, .counter');
-    const speed = 200;
 
     const animateCounters = () => {
         counters.forEach(counter => {
-            const updateCount = () => {
-                const target = +counter.innerText.replace(/[^\d]/g, '');
-                const count = +counter.getAttribute('data-count') || 0;
-                const inc = target / speed;
+            const originalText = counter.innerText;
+            const target = +originalText.replace(/[^\d]/g, '');
+            if (isNaN(target) || target <= 0) return;
 
-                if (count < target) {
-                    const nextCount = Math.ceil(count + inc);
-                    counter.setAttribute('data-count', nextCount);
-                    counter.innerText = (counter.innerText.includes('%') ? nextCount + '%' : 
-                                       counter.innerText.includes('+') ? nextCount + '+' : 
-                                       counter.innerText.includes('#') ? '#' + nextCount : 
-                                       counter.innerText.includes('$') ? '$' + nextCount : nextCount);
-                    setTimeout(updateCount, 1);
+            const duration = 1200; // Smooth 1.2s animation duration
+            let startTime = null;
+
+            const updateCount = (timestamp) => {
+                if (!startTime) startTime = timestamp;
+                const progress = timestamp - startTime;
+                const percentage = Math.min(progress / duration, 1);
+                
+                // Ease out quad: starts fast, slows down smoothly
+                const easePercentage = percentage * (2 - percentage);
+                const currentCount = Math.floor(easePercentage * target);
+
+                let formattedText = currentCount;
+                if (originalText.includes('%')) {
+                    formattedText = currentCount + '%';
+                } else if (originalText.includes('+')) {
+                    if (originalText.includes('k+')) {
+                        formattedText = currentCount + 'k+';
+                    } else if (originalText.includes('M+')) {
+                        formattedText = currentCount + 'M+';
+                    } else {
+                        formattedText = currentCount + '+';
+                    }
+                } else if (originalText.includes('#')) {
+                    formattedText = '#' + currentCount;
+                } else if (originalText.includes('$')) {
+                    formattedText = '$' + currentCount;
+                }
+
+                counter.innerText = formattedText;
+
+                if (percentage < 1) {
+                    requestAnimationFrame(updateCount);
                 } else {
-                    counter.innerText = counter.innerText.replace(/\d+/, target);
+                    counter.innerText = originalText;
                 }
             };
             
             const observer = new IntersectionObserver((entries) => {
                 if(entries[0].isIntersecting) {
-                    updateCount();
+                    requestAnimationFrame(updateCount);
                     observer.unobserve(counter);
                 }
-            }, { threshold: 1 });
+            }, { threshold: 0.1 });
             
             observer.observe(counter);
         });
